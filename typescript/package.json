@@ -7,7 +7,7 @@
     "tsconfig",
     "typescript"
   ],
-  "homepage": "https://github.com/getnothing/config#readme",
+  "homepage": "https://config.getnothing.dev/typescript/",
   "bugs": "https://github.com/getnothing/config/issues",
   "license": "MIT",
   "author": "Théo BIET",
