@@ -42,7 +42,11 @@ jobs:
           # A multi-package repository lists its packages in the root `workspaces` field; Changesets needs them in a
           # pnpm-workspace.yaml, written here only for this step.
           node -e "const w=require('./package.json').workspaces; if (Array.isArray(w)) require('fs').writeFileSync('pnpm-workspace.yaml', 'packages:\n' + w.map((p) => '  - ' + p).join('\n') + '\n')"
+          # No dependencies are installed in this checkout, so the repository's formatter cannot run; CHANGELOG.md
+          # files are excluded from formatting anyway. The config change is reverted before the commit.
+          node -e "const fs=require('fs'),f='.changeset/config.json',c=JSON.parse(fs.readFileSync(f,'utf8'));c.format=false;fs.writeFileSync(f,JSON.stringify(c,null,2)+'\n')"
           npx -y @changesets/cli@3.1.0 version
+          git checkout -- .changeset/config.json
           rm -f pnpm-workspace.yaml
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
