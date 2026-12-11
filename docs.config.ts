@@ -20,8 +20,7 @@ const WORKFLOWS = [
   {
     file: 'package-pages',
     example: 'pages.yml',
-    description:
-      "Publishes a project's GitHub Pages site, built by @getnothing/docs, by a command, or from the README.",
+    description: "Publishes a project's GitHub Pages site, built by @getnothing/docs from its docs.config.ts.",
   },
 ];
 

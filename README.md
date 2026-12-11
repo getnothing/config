@@ -92,7 +92,7 @@ jobs:
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `package-ci.yml`      | Format check, then `build lint check-types test` through Turborepo                                                             |
 | `package-release.yml` | For every public package whose version has no tag: npm publish (when `NPM_TOKEN` exists), tag, GitHub Release with the tarball |
-| `package-pages.yml`   | Publishes the project's GitHub Pages site: built by @getnothing/docs (`docs: true`), a build command's output, or the README   |
+| `package-pages.yml`   | Publishes the project's GitHub Pages site, built by @getnothing/docs from its `docs.config.ts`                                 |
 
 ## 🛠️ Build from source
 
