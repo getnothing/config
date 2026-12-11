@@ -17,4 +17,3 @@ jobs:
       path: packages/config
       filter: '@getnothing/config-workspace'
       # Built by @getnothing/docs from docs.config.ts: docs/site and one page per reusable workflow.
-      docs: true
