@@ -1,4 +1,36 @@
-# nothing config
+<div align="center">
+  <img src=".github/logo.svg" width="96" alt="nothing config" />
+  <h1>nothing config</h1>
+  <p><strong>Shared tooling for every getnothing project.</strong></p>
+  <p>TypeScript presets, lint and format rules, and the CI, release and Pages workflows every repository reuses.</p>
+  <p><a href="https://getnothing.github.io/config/">Website</a> · <a href="https://getnothing.github.io/config/">Docs</a> · <a href="https://github.com/getnothing/config/releases">Changelog</a></p>
+
+[![Release](https://img.shields.io/github/v/release/getnothing/config?color=0e5a85)](https://github.com/getnothing/config/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-44474a)](LICENSE)
+[![CI](https://github.com/getnothing/config/actions/workflows/ci.yml/badge.svg)](https://github.com/getnothing/config/actions/workflows/ci.yml)
+[![Built by AI](https://img.shields.io/badge/built%20by-AI%20agents-8ccfe8)](#-built-by-ai)
+
+</div>
+
+> [!NOTE]
+> Used by every [getnothing](https://github.com/getnothing) repository today. Each package is versioned on its own;
+> releases are on the [releases page](https://github.com/getnothing/config/releases).
+
+## 📖 Table of Contents
+
+- [✨ What it is](#-what-it-is)
+- [⚙️ How it works](#%EF%B8%8F-how-it-works)
+- [💾 Install](#-install)
+- [🚀 Usage](#-usage)
+- [🔁 Reusable workflows](#-reusable-workflows)
+- [🛠️ Build from source](#%EF%B8%8F-build-from-source)
+- [📂 Project layout](#-project-layout)
+- [🤖 Built by AI](#-built-by-ai)
+- [🤝 Contributing](#-contributing)
+- [📄 License](#-license)
+- [⭐ Star History](#-star-history)
+
+## ✨ What it is
 
 Shared tooling for every [getnothing](https://github.com/getnothing) project: one place for the TypeScript presets,
 the lint and format rules, and the CI, release and Pages workflows every repository reuses.
@@ -9,11 +41,21 @@ the lint and format rules, and the CI, release and Pages workflows every reposit
 | [`@getnothing/oxlint`](oxlint)         | Type-aware [oxlint](https://oxc.rs) rules (correctness, React, a11y, Vitest)          |
 | [`@getnothing/oxfmt`](oxfmt)           | [oxfmt](https://oxc.rs) formatting rules (120 columns, single quotes, sorted imports) |
 
-## Use it
+## ⚙️ How it works
+
+The three packages are plain JSON presets that a project extends; nothing runs at install. The workflows are GitHub
+reusable workflows: a project's own `ci.yml`, `release.yml` and `pages.yml` are a few lines that call them with the
+project's path in the monorepo and its pnpm filter. Each package is versioned on its own with [Changesets](https://github.com/changesets/changesets). Add a changeset
+with `pnpm changeset`, apply it with `pnpm changeset version` in the same pull request, and the Release workflow
+publishes on merge.
+
+## 💾 Install
 
 ```sh
 pnpm add -D @getnothing/typescript @getnothing/oxlint @getnothing/oxfmt oxlint oxfmt typescript
 ```
+
+## 🚀 Usage
 
 ```jsonc
 // tsconfig.json
@@ -32,7 +74,7 @@ import base from '@getnothing/oxfmt/oxfmtrc.json' with { type: 'json' };
 export default { ...base, ignorePatterns: [...base.ignorePatterns, 'src/generated/**'] };
 ```
 
-## Reusable workflows
+## 🔁 Reusable workflows
 
 Every getnothing repository is also a submodule of [getnothing/monorepo](https://github.com/getnothing/monorepo). Its
 workflows check out the monorepo, put the repository under test in its submodule slot, and run there, so
@@ -52,12 +94,43 @@ jobs:
 | `package-release.yml` | For every public package whose version has no tag: npm publish (when `NPM_TOKEN` exists), tag, GitHub Release with the tarball |
 | `package-pages.yml`   | Publishes the project's GitHub Pages site: a build command's output, or the README rendered in the getnothing style            |
 
-## Versioning
+## 🛠️ Build from source
 
-Each package is versioned on its own with [Changesets](https://github.com/changesets/changesets). Add a changeset
-with `pnpm changeset`, apply it with `pnpm changeset version` in the same pull request, and the Release workflow
-publishes on merge.
+This repository is the `packages/config` submodule of [getnothing/monorepo](https://github.com/getnothing/monorepo);
+work from the monorepo root (Node 26, pnpm 12).
 
-## License
+```sh
+git clone https://github.com/getnothing/monorepo.git getnothing && cd getnothing
+git submodule update --init packages/config
+pnpm install
+pnpm --filter @getnothing/config-workspace test
+```
 
-MIT
+## 📂 Project layout
+
+```text
+config/
+├── typescript/          @getnothing/typescript: base, react, library, node presets
+├── oxlint/              @getnothing/oxlint: oxlintrc.json
+├── oxfmt/               @getnothing/oxfmt: oxfmtrc.json
+├── scripts/             release and Pages helpers used by the workflows
+└── .github/workflows/   package-ci, package-release, package-pages (reusable) and this repo's own
+```
+
+## 🤖 Built by AI
+
+nothing config is written by AI coding agents ([Claude Code](https://claude.com/claude-code)) directed and reviewed by
+the getnothing maintainer. Every change goes through a pull request and CI.
+
+## 🤝 Contributing
+
+Issues and pull requests are welcome. Commits follow [gitmoji](https://gitmoji.dev) (`🔧 tighten the lint rules`), one
+logical change per pull request; a change to a package carries a changeset.
+
+## 📄 License
+
+[MIT](LICENSE)
+
+## ⭐ Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=getnothing/config&type=Date)](https://star-history.com/#getnothing/config&Date)
