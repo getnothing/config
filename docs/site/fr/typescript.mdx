@@ -1,0 +1,31 @@
+---
+title: TypeScript
+description: 'Les presets TypeScript stricts des projets getnothing : TypeScript 7, ES2023, résolution bundler et imports .ts explicites.'
+order: 1
+---
+
+`@getnothing/typescript` regroupe des presets stricts : TypeScript 7, ES2023, résolution bundler, et des imports `.ts`
+explicites, réécrits à l’émission.
+
+<PackageManagerTabs command="add" args="-D @getnothing/typescript" />
+
+## Presets
+
+| Preset         | Pour                                                                                     |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| `base.json`    | La base de tout : `strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `noEmit` |
+| `react.json`   | Le code React 19 (`jsx: react-jsx`)                                                      |
+| `library.json` | Les paquets qui émettent du JavaScript et des déclarations                               |
+| `node.json`    | Les scripts et outils Node : pas de DOM, `@types/node`                                   |
+
+## Utilisation
+
+```json
+// tsconfig.json of an app
+{ "extends": "@getnothing/typescript/react.json", "include": ["src"] }
+```
+
+```json
+// tsconfig.build.json of a package
+{ "extends": "@getnothing/typescript/library.json", "compilerOptions": { "rootDir": "src", "outDir": "dist" } }
+```

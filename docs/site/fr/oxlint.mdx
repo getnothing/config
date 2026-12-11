@@ -1,0 +1,29 @@
+---
+title: oxlint
+description: 'La configuration oxlint avec analyse des types partagée par les projets getnothing : React, jsx-a11y, Vitest et règles strictes.'
+order: 2
+---
+
+`@getnothing/oxlint` est une configuration [oxlint](https://oxc.rs) avec analyse des types : les règles correctness,
+React et hooks, jsx-a11y, Vitest, et la famille stricte `typescript/no-unsafe-*`. Les tests et les stories peuvent
+utiliser les assertions non-null et les assertions de type.
+
+<PackageManagerTabs command="add" args="-D @getnothing/oxlint oxlint oxlint-tsgolint" />
+
+Les règles avec analyse des types ont besoin de `oxlint-tsgolint` à côté de `oxlint`.
+
+## Utilisation
+
+```json
+// .oxlintrc.json
+{ "extends": ["./node_modules/@getnothing/oxlint/oxlintrc.json"] }
+```
+
+Ajoutez à côté les exclusions propres au projet :
+
+```json
+{
+  "extends": ["./node_modules/@getnothing/oxlint/oxlintrc.json"],
+  "ignorePatterns": ["src/generated/**"]
+}
+```

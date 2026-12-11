@@ -1,0 +1,29 @@
+---
+title: Vue d’ensemble
+description: La configuration TypeScript, oxlint et oxfmt partagée, et les workflows réutilisables de tous les projets getnothing.
+sidebar_label: Vue d’ensemble
+order: 0
+---
+
+La configuration que partagent tous les projets [getnothing](https://github.com/getnothing) : trois paquets npm et trois
+workflows GitHub réutilisables.
+
+| Paquet                                       | Contenu                                                                     |
+| -------------------------------------------- | --------------------------------------------------------------------------- |
+| [`@getnothing/typescript`](./typescript.mdx) | Presets TypeScript stricts : base, React, library, Node                     |
+| [`@getnothing/oxlint`](./oxlint.mdx)         | Règles oxlint avec analyse des types : correctness, React, jsx-a11y, Vitest |
+| [`@getnothing/oxfmt`](./oxfmt.mdx)           | Formatage oxfmt : 120 colonnes, guillemets simples, imports triés           |
+
+<PackageManagerTabs command="add" args="-D @getnothing/typescript @getnothing/oxlint @getnothing/oxfmt" />
+
+## Workflows réutilisables
+
+Chaque dépôt getnothing est aussi un sous-module de [getnothing/monorepo](https://github.com/getnothing/monorepo). Les
+workflows récupèrent le monorepo, placent le dépôt testé à l’emplacement de son sous-module et s’exécutent là : les
+dépendances vers les projets voisins pointent ainsi sur leur dernier `main`.
+
+| Workflow                                             | Rôle                                                                                           |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [`package-ci.yml`](/workflows/package-ci/)           | Vérifie le formatage, puis lance `build lint check-types test` avec Turborepo                  |
+| [`package-release.yml`](/workflows/package-release/) | Applique les changesets, puis publie chaque nouvelle version avec son tag et sa GitHub Release |
+| [`package-pages.yml`](/workflows/package-pages/)     | Publie le site GitHub Pages du projet, généré par @getnothing/docs                             |

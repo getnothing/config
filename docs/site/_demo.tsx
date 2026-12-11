@@ -1,6 +1,7 @@
 // The home's live demo, a patch bay: pick a preset and see the one line a project writes, patched into the settings
 // the preset file really holds; pick a reusable workflow and see its call and its inputs. Every value below is read
 // from the files of this repository at build time (`?raw`), so the demo cannot drift from the presets.
+import { useI18n } from '@getnothing/docs';
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from '@getnothing/ui';
 import { useState } from 'react';
 
@@ -18,6 +19,61 @@ import typescriptPackage from '../../typescript/package.json?raw';
 import reactSource from '../../typescript/react.json?raw';
 
 import './_demo.css';
+
+// The bay's labels in each language; the settings, the file names and the YAML stay as the files write them.
+const en = {
+  preset: 'Preset',
+  yourProject: 'Your project',
+  count: (count: number, unit: 'options' | 'rules') => `${count} ${unit}`,
+  settingsOf: (file: string) => `Settings of ${file}`,
+  reusableWorkflow: 'Reusable workflow',
+  workflow: 'Workflow',
+  inputsOf: (file: string) => `Inputs of ${file}`,
+  required: 'required',
+  secret: 'secret',
+  file: 'File',
+  rules: 'Rules',
+  options: 'Options',
+};
+type Copy = typeof en;
+
+const fr: Copy = {
+  preset: 'Preset',
+  yourProject: 'Votre projet',
+  count: (count, unit) => {
+    if (unit === 'rules') return `${count} ${count < 2 ? 'règle' : 'règles'}`;
+    return `${count} ${count < 2 ? 'option' : 'options'}`;
+  },
+  settingsOf: (file) => `Réglages de ${file}`,
+  reusableWorkflow: 'Workflow réutilisable',
+  workflow: 'Workflow',
+  inputsOf: (file) => `Entrées de ${file}`,
+  required: 'obligatoire',
+  secret: 'secret',
+  file: 'Fichier',
+  rules: 'Règles',
+  options: 'Options',
+};
+
+const es: Copy = {
+  preset: 'Preset',
+  yourProject: 'Tu proyecto',
+  count: (count, unit) => {
+    if (unit === 'rules') return `${count} ${count === 1 ? 'regla' : 'reglas'}`;
+    return `${count} ${count === 1 ? 'opción' : 'opciones'}`;
+  },
+  settingsOf: (file) => `Ajustes de ${file}`,
+  reusableWorkflow: 'Workflow reutilizable',
+  workflow: 'Workflow',
+  inputsOf: (file) => `Entradas de ${file}`,
+  required: 'obligatorio',
+  secret: 'secreto',
+  file: 'Archivo',
+  rules: 'Reglas',
+  options: 'Opciones',
+};
+
+const COPY = { en, fr, es };
 
 type Json = Record<string, unknown>;
 
@@ -193,6 +249,7 @@ const WORKFLOWS = [
 const UI_INPUTS: Record<string, string> = { path: 'packages/ui', filter: "'@getnothing/ui'" };
 
 export default function Demo() {
+  const copy = COPY[useI18n().locale];
   const [presetId, setPresetId] = useState('react');
   const [workflowFile, setWorkflowFile] = useState('package-ci.yml');
   const preset = PRESETS.find((entry) => entry.id === presetId) ?? PRESETS[1];
@@ -204,7 +261,7 @@ export default function Demo() {
     <div className="config-demo">
       <Tabs value={preset.id} onValueChange={setPresetId} variant="pills" size="sm" className="config-demo-presets">
         <div data-nd-part="1" className="config-demo-jacks">
-          <TabsList aria-label="Preset">
+          <TabsList aria-label={copy.preset}>
             {PRESETS.map((entry) => (
               <TabsTrigger key={entry.id} value={entry.id}>
                 {entry.id}
@@ -217,7 +274,7 @@ export default function Demo() {
           <TabsContent key={entry.id} value={entry.id} className="config-demo-patch">
             <div data-nd-part="2" className="config-demo-socket">
               <p className="config-demo-label">
-                <span>Your project</span>
+                <span>{copy.yourProject}</span>
                 <span>{entry.target}</span>
               </p>
               <code className="config-demo-line">{entry.line}</code>
@@ -228,11 +285,9 @@ export default function Demo() {
             <div data-nd-part="3" className="config-demo-socket">
               <p className="config-demo-label">
                 <span>{entry.path.split('/').slice(0, 2).join('/')}</span>
-                <span>
-                  {entry.count} {entry.unit}
-                </span>
+                <span>{copy.count(entry.count, entry.unit)}</span>
               </p>
-              <div className="config-demo-settings" role="group" tabIndex={0} aria-label={`Settings of ${entry.file}`}>
+              <div className="config-demo-settings" role="group" tabIndex={0} aria-label={copy.settingsOf(entry.file)}>
                 <dl>
                   {entry.settings.map((setting) => (
                     <div key={setting.key} data-inherited={setting.from === entry.file.split('/')[1] ? undefined : ''}>
@@ -255,9 +310,9 @@ export default function Demo() {
       <div data-nd-part="4" className="config-demo-socket" role="group" aria-labelledby="config-demo-workflow">
         <div className="config-demo-head">
           <p className="config-demo-label" id="config-demo-workflow">
-            Reusable workflow
+            {copy.reusableWorkflow}
           </p>
-          <div className="config-demo-workflows" role="group" aria-label="Workflow">
+          <div className="config-demo-workflows" role="group" aria-label={copy.workflow}>
             {WORKFLOWS.map((entry) => (
               <Button
                 key={entry.file}
@@ -284,17 +339,17 @@ export default function Demo() {
             {workflow.secrets.length > 0 && '\nsecrets: inherit'}
           </code>
         </pre>
-        <ul className="config-demo-inputs" aria-label={`Inputs of ${workflow.file}`}>
+        <ul className="config-demo-inputs" aria-label={copy.inputsOf(workflow.file)}>
           {workflow.inputs.map((input) => (
             <li key={input.name}>
               <code>{input.name}</code>
-              <span>{input.required ? 'required' : input.default || input.type}</span>
+              <span>{input.required ? copy.required : input.default || input.type}</span>
             </li>
           ))}
           {workflow.secrets.map((secret) => (
             <li key={secret}>
               <code>{secret}</code>
-              <span>secret</span>
+              <span>{copy.secret}</span>
             </li>
           ))}
         </ul>
@@ -302,15 +357,15 @@ export default function Demo() {
 
       <dl className="nd-readout" data-nd-part="5" aria-live="polite">
         <div>
-          <dt>Preset</dt>
+          <dt>{copy.preset}</dt>
           <dd>{preset.path}</dd>
         </div>
         <div>
-          <dt>File</dt>
+          <dt>{copy.file}</dt>
           <dd>{preset.file}</dd>
         </div>
         <div>
-          <dt>{preset.unit === 'rules' ? 'Rules' : 'Options'}</dt>
+          <dt>{preset.unit === 'rules' ? copy.rules : copy.options}</dt>
           <dd>{preset.count}</dd>
         </div>
       </dl>

@@ -1,4 +1,4 @@
-import { CodeBlock, PropsTable, type PropRow } from '@getnothing/docs';
+import { CodeBlock, PropsTable, useI18n, type PropRow } from '@getnothing/docs';
 import type { ReactNode } from 'react';
 
 interface WorkflowPageProps {
@@ -8,6 +8,18 @@ interface WorkflowPageProps {
   inputs: PropRow[];
   secrets: Array<{ name: string; required?: boolean }>;
 }
+
+const COPY = {
+  en: { usage: 'Usage', inputs: 'Inputs', secrets: 'Secrets', required: ', required', optional: ', optional' },
+  fr: {
+    usage: 'Utilisation',
+    inputs: 'Entrées',
+    secrets: 'Secrets',
+    required: ', obligatoire',
+    optional: ', facultatif',
+  },
+  es: { usage: 'Uso', inputs: 'Entradas', secrets: 'Secretos', required: ', obligatorio', optional: ', opcional' },
+};
 
 /** `inline code` in the YAML comments becomes <code>. */
 function inline(text: string): ReactNode[] {
@@ -56,21 +68,22 @@ function Summary({ lines }: { lines: string[] }) {
 }
 
 export default function WorkflowPage({ summary, usage, inputs, secrets }: WorkflowPageProps) {
+  const copy = COPY[useI18n().locale];
   return (
     <>
       <Summary lines={summary} />
-      <h2 id="usage">Usage</h2>
+      <h2 id="usage">{copy.usage}</h2>
       <CodeBlock className="shiki" dangerouslySetInnerHTML={{ __html: usage }} />
-      <h2 id="inputs">Inputs</h2>
-      <PropsTable rows={inputs} label="Inputs" />
+      <h2 id="inputs">{copy.inputs}</h2>
+      <PropsTable rows={inputs} label={copy.inputs} />
       {secrets.length > 0 && (
         <>
-          <h2 id="secrets">Secrets</h2>
+          <h2 id="secrets">{copy.secrets}</h2>
           <ul>
             {secrets.map((secret) => (
               <li key={secret.name}>
                 <code>{secret.name}</code>
-                {secret.required ? ', required' : ', optional'}
+                {secret.required ? copy.required : copy.optional}
               </li>
             ))}
           </ul>
