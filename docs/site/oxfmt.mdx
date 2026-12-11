@@ -1,0 +1,27 @@
+---
+title: oxfmt
+description: oxfmt formatting rules shared by getnothing projects.
+order: 3
+---
+
+`@getnothing/oxfmt` holds the [oxfmt](https://oxc.rs) rules of every getnothing project: 120 columns, two spaces,
+single quotes, trailing commas, sorted imports.
+
+<PackageManagerTabs command="add" args="-D @getnothing/oxfmt oxfmt" />
+
+## Usage
+
+```ts
+// oxfmt.config.ts
+import base from '@getnothing/oxfmt/oxfmtrc.json' with { type: 'json' };
+
+export default base;
+```
+
+Extend it with the project's own ignores:
+
+```ts
+import base from '@getnothing/oxfmt/oxfmtrc.json' with { type: 'json' };
+
+export default { ...base, ignorePatterns: [...base.ignorePatterns, 'src/generated/**'] };
+```
