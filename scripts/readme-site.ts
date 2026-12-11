@@ -1,6 +1,11 @@
 // Renders a repository README into a single static page in the getnothing style: the GitHub Pages site of every
 // project that has no dedicated site. Usage: node readme-site.ts <README.md> <output dir>
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+//
+// Run from the repository directory. When it holds a CHANGELOG.md, that becomes `changelog/` and the header links to
+// it; a published package.json version is shown next to the wordmark, so the site follows every release. Extra header
+// links come from SITE_LINKS ("Storybook=storybook/;Registry=r/index.json"). Relative links to repository files are
+// rewritten to GitHub, so the README reads the same on the site and on GitHub.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { marked } from 'marked';
@@ -19,6 +24,8 @@ header { display: flex; justify-content: space-between; align-items: baseline; p
   border-bottom: 1px solid var(--line); }
 header a { color: var(--text); text-decoration: none; font-weight: 700; letter-spacing: -0.02em; }
 header nav a { color: var(--muted); font-weight: 450; margin-left: 1rem; }
+header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.25rem 0; }
+.version { color: var(--muted); font-weight: 450; font-size: 0.875rem; margin-left: 0.5rem; }
 main { padding-block: 2.5rem 4rem; }
 h1, h2, h3 { line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
 h1 { font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 750; margin-top: 0; }
@@ -40,13 +47,43 @@ function escapeHtml(text: string): string {
   return text.replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char] ?? char);
 }
 
-export function renderPage(markdown: string, repository: string): string {
+export interface PageOptions {
+  repository: string;
+  /** Published version shown next to the wordmark. */
+  version?: string;
+  /** Header links, in order: label and href (relative to the page). */
+  links?: { label: string; href: string }[];
+  /** Prefix that leads from this page back to the site root (`../` on the changelog page). */
+  root?: string;
+}
+
+/** Points relative links at the repository on GitHub, and links to the changelog at the site's changelog page. */
+export function rewriteLinks(html: string, repository: string, root = ''): string {
+  return html.replace(/(href|src)="([^"]+)"/g, (match, attribute: string, url: string) => {
+    if (/^(?:[a-z]+:|#|\/)/i.test(url)) return match;
+    const path = url.replace(/^\.\//, '');
+    if (/^CHANGELOG\.md(?:#.*)?$/.test(path)) return `${attribute}="${root}changelog/"`;
+    const base = attribute === 'src' ? 'raw' : 'blob';
+    return `${attribute}="https://github.com/${repository}/${base}/main/${path}"`;
+  });
+}
+
+export function renderPage(markdown: string, options: PageOptions): string {
+  const { repository, version, links = [], root = '' } = options;
   const title =
     /^#\s+(.+)$/m
       .exec(markdown)?.[1]
       ?.replace(/<[^>]+>/g, '')
       .trim() ?? repository;
-  const body = marked.parse(markdown, { async: false, gfm: true });
+  const body = rewriteLinks(marked.parse(markdown, { async: false, gfm: true }), repository, root);
+  const nav = [
+    ...links.map((link) => ({ ...link, href: /^[a-z]+:/i.test(link.href) ? link.href : root + link.href })),
+    { label: 'GitHub', href: `https://github.com/${repository}` },
+  ]
+    .map((link) => `<a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a>`)
+    .join('');
+  const home = root === '' ? 'https://getnothing.github.io/monorepo/' : root;
+  const versionTag = version ? `<span class="version">v${escapeHtml(version)}</span>` : '';
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -57,7 +94,7 @@ export function renderPage(markdown: string, repository: string): string {
 <style>${STYLE}</style>
 </head>
 <body>
-<header><a href="https://getnothing.github.io/monorepo/">nothing</a><nav><a href="https://github.com/${repository}">GitHub</a></nav></header>
+<header><div><a href="${home}">nothing</a>${versionTag}</div><nav aria-label="Site">${nav}</nav></header>
 <main>${body}</main>
 <footer>MIT licensed · <a href="https://github.com/${repository}">${escapeHtml(repository)}</a></footer>
 </body>
@@ -65,11 +102,36 @@ export function renderPage(markdown: string, repository: string): string {
 `;
 }
 
+function parseLinks(value = ''): { label: string; href: string }[] {
+  return value
+    .split(';')
+    .map((entry) => entry.split('='))
+    .filter((pair): pair is [string, string] => pair.length === 2 && pair[0] !== '' && pair[1] !== '')
+    .map(([label, href]) => ({ label: label.trim(), href: href.trim() }));
+}
+
+function publishedVersion(): string | undefined {
+  if (!existsSync('package.json')) return undefined;
+  const manifest = JSON.parse(readFileSync('package.json', 'utf8')) as { private?: boolean; version?: string };
+  return manifest.private === true || manifest.version === '0.0.0' ? undefined : manifest.version;
+}
+
 if (import.meta.main) {
   const [readme = 'README.md', output = 'dist/site'] = process.argv.slice(2);
+  const repository = process.env.GITHUB_REPOSITORY ?? 'getnothing';
+  const version = publishedVersion();
+  const hasChangelog = existsSync('CHANGELOG.md');
+  const links = [
+    ...parseLinks(process.env.SITE_LINKS),
+    ...(hasChangelog ? [{ label: 'Changelog', href: 'changelog/' }] : []),
+  ];
   mkdirSync(output, { recursive: true });
-  writeFileSync(
-    join(output, 'index.html'),
-    renderPage(readFileSync(readme, 'utf8'), process.env.GITHUB_REPOSITORY ?? 'getnothing'),
-  );
+  writeFileSync(join(output, 'index.html'), renderPage(readFileSync(readme, 'utf8'), { repository, version, links }));
+  if (hasChangelog) {
+    mkdirSync(join(output, 'changelog'), { recursive: true });
+    writeFileSync(
+      join(output, 'changelog', 'index.html'),
+      renderPage(readFileSync('CHANGELOG.md', 'utf8'), { repository, version, links, root: '../' }),
+    );
+  }
 }
