@@ -1,7 +1,8 @@
 name: Package CI (reusable)
 
 # Builds and checks one getnothing project inside the monorepo, so cross-repo dependencies resolve to the latest
-# `main` of every sibling repo (linked by the monorepo's pnpm hook) instead of a published version.
+# `main` of every sibling repo (linked by the monorepo's pnpm hook) instead of a published version. For a project with a
+# docs site, it then lists the pages not yet translated and the translations older than their original, as a warning.
 on:
   workflow_call:
     inputs:
@@ -40,6 +41,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: monorepo/${{ inputs.path }}
+          # The whole history: the translation check dates each page by its last commit.
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
         with:
           package_json_file: monorepo/package.json
@@ -55,4 +58,13 @@ jobs:
         run: pnpm $(for f in ${{ inputs.filter }}; do printf -- "--filter=%s " "$f"; done) exec playwright install --with-deps chromium
         working-directory: monorepo
       - run: pnpm turbo run ${{ inputs.tasks }} $(for f in ${{ inputs.filter }}; do printf -- "--filter=%s " "$f"; done)
+        working-directory: monorepo
+      # A warning, never a failure: the pages a language has not translated, and the translations older than their
+      # original. Only for a repository with a docs site.
+      - name: Translations
+        if: hashFiles(format('monorepo/{0}/docs.config.ts', inputs.path)) != ''
+        continue-on-error: true
+        run: |
+          pnpm turbo run build --filter=@getnothing/docs
+          pnpm --filter @getnothing/docs exec node dist/cli.js i18n --root "$GITHUB_WORKSPACE/monorepo/${{ inputs.path }}"
         working-directory: monorepo
