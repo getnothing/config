@@ -64,10 +64,12 @@ jobs:
         uses: actions/configure-pages@v5
       - run: pnpm install --no-frozen-lockfile
         working-directory: monorepo
+      # Turbo resolves the workspace from where it runs: build the dependencies from the monorepo root.
       - if: inputs.command != ''
-        run: |
-          pnpm turbo run build $(for f in ${{ inputs.filter }}; do printf -- "--filter=%s^... " "$f"; done)
-          ${{ inputs.command }}
+        run: pnpm turbo run build $(for f in ${{ inputs.filter }}; do printf -- "--filter=%s^... " "$f"; done)
+        working-directory: monorepo
+      - if: inputs.command != ''
+        run: ${{ inputs.command }}
         working-directory: monorepo/${{ inputs.path }}
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
