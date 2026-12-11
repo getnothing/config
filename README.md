@@ -12,6 +12,8 @@
 
 </div>
 
+<p align="center"><img src=".github/assets/hero.webp" width="860" alt="The nothing config docs home: the TypeScript, oxlint and oxfmt packages, and the three reusable workflows listed in the sidebar" /></p>
+
 > [!NOTE]
 > Used by every [getnothing](https://github.com/getnothing) repository today. Each package is versioned on its own;
 > releases are on the [releases page](https://github.com/getnothing/config/releases).
