@@ -20,12 +20,12 @@
     "**/.next/**",
     "**/storybook-static/**",
     "**/CHANGELOG.md",
-    "packages/nameless-ui/src/tokens/tokens.css",
-    "packages/nameless-ui/src/tokens/tokens.json",
-    "packages/nameless-ui/src/themes/*.css",
-    "packages/nameless-ui/src/themes/*.json",
-    "packages/nameless-ui/src/tailwind.css",
-    "packages/nameless-ui/src/styles.css",
+    "packages/ui/src/tokens/tokens.css",
+    "packages/ui/src/tokens/tokens.json",
+    "packages/ui/src/themes/*.css",
+    "packages/ui/src/themes/*.json",
+    "packages/ui/src/tailwind.css",
+    "packages/ui/src/styles.css",
     ".claude/**"
   ]
 }
