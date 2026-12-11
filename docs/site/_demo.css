@@ -1,0 +1,245 @@
+@layer nothing.docs {
+  .config-demo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--nt-space-4);
+    font-size: var(--nt-text-sm);
+  }
+
+  .config-demo-presets {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--nt-space-4);
+  }
+
+  .config-demo-jacks {
+    min-width: 0;
+    max-width: 100%;
+    justify-self: start;
+  }
+
+  .config-demo-jacks .nt-tabs-list {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .config-demo-patch:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+  }
+
+  .config-demo-socket {
+    display: grid;
+    min-width: 0;
+    gap: var(--nt-space-2);
+    padding: var(--nt-space-3);
+    border: var(--nt-border-width) solid var(--nt-border);
+    border-radius: var(--nt-radius-surface);
+    background: var(--nt-surface-subtle);
+  }
+
+  .config-demo-label {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--nt-space-1) var(--nt-space-3);
+    margin: 0;
+    color: var(--nt-text-muted);
+    font-family: var(--nt-font-family-mono);
+    font-size: var(--nt-text-xs);
+    font-weight: var(--nt-weight-semibold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .config-demo-line {
+    display: block;
+    color: var(--nt-text);
+    font-family: var(--nt-font-family-mono);
+    font-size: var(--nt-text-sm);
+    font-weight: var(--nt-weight-semibold);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  /* The patch cable between the project's line and the preset file. */
+  .config-demo-cable {
+    position: relative;
+    height: var(--nt-space-5);
+    margin-inline-start: var(--nt-space-6);
+  }
+
+  .config-demo-cable::before {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 2px;
+    background: var(--nt-primary);
+    content: '';
+    transform-origin: top;
+  }
+
+  .config-demo-plug {
+    position: absolute;
+    bottom: calc(-1 * var(--nt-space-1));
+    left: calc(-1 * var(--nt-space-1) + 1px);
+    width: var(--nt-space-2);
+    height: var(--nt-space-2);
+    border-radius: var(--nt-radius-full);
+    background: var(--nt-primary);
+    box-shadow: 0 0 0 3px var(--nt-background);
+  }
+
+  /* The one motion: the cable is patched in each time a preset is picked. */
+  @media (prefers-reduced-motion: no-preference) {
+    .config-demo-cable::before {
+      animation: config-demo-patch var(--nt-duration-slow) var(--nt-ease-out) both;
+    }
+
+    .config-demo-plug {
+      animation: config-demo-plug var(--nt-duration-slow) var(--nt-ease-out) both;
+    }
+  }
+
+  @keyframes config-demo-patch {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  @keyframes config-demo-plug {
+    from {
+      opacity: 0;
+      transform: translateY(calc(-1 * var(--nt-space-4)));
+    }
+  }
+
+  .config-demo-settings {
+    max-height: 7.25rem;
+    overflow: auto;
+    border-radius: var(--nt-radius-control);
+    background: var(--nt-background);
+    scrollbar-width: thin;
+  }
+
+  .config-demo-settings:focus-visible {
+    outline: var(--nt-focus-ring-width) solid var(--nt-focus-ring-color);
+    outline-offset: var(--nt-focus-ring-offset);
+  }
+
+  .config-demo-settings dl {
+    display: grid;
+    margin: 0;
+    padding: var(--nt-space-1) 0;
+    font-family: var(--nt-font-family-mono);
+    font-size: var(--nt-text-xs);
+  }
+
+  .config-demo-settings dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--nt-space-3);
+    padding: var(--nt-space-0-5) var(--nt-space-2);
+    border-inline-start: 2px solid var(--nt-primary);
+  }
+
+  .config-demo-settings dl > div[data-inherited] {
+    border-inline-start-color: transparent;
+    color: var(--nt-text-muted);
+  }
+
+  .config-demo-settings dt {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .config-demo-settings dd {
+    display: flex;
+    min-width: 0;
+    gap: var(--nt-space-2);
+    margin: 0;
+    margin-inline-start: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .config-demo-from {
+    color: var(--nt-text-muted);
+    white-space: nowrap;
+  }
+
+  .config-demo-workflows {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nt-space-2);
+  }
+
+  .config-demo-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nt-space-2) var(--nt-space-3);
+  }
+
+  .config-demo-yaml {
+    margin: 0;
+    padding: var(--nt-space-2) var(--nt-space-3);
+    border-radius: var(--nt-radius-control);
+    background: var(--nt-background);
+    color: var(--nt-text);
+    font-family: var(--nt-font-family-mono);
+    font-size: var(--nt-text-xs);
+    line-height: var(--nt-leading-relaxed);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .config-demo-yaml mark {
+    border-radius: var(--nt-radius-sm);
+    background: var(--nt-primary-soft);
+    color: var(--nt-text);
+    font-weight: var(--nt-weight-semibold);
+  }
+
+  .config-demo-comment {
+    color: var(--nt-text-muted);
+  }
+
+  .config-demo-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nt-space-1-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--nt-text-xs);
+  }
+
+  .config-demo-inputs li {
+    display: inline-flex;
+    max-width: 100%;
+    gap: var(--nt-space-1-5);
+    padding: var(--nt-space-0-5) var(--nt-space-2);
+    border: var(--nt-border-width) solid var(--nt-border);
+    border-radius: var(--nt-radius-full);
+    background: var(--nt-background);
+    color: var(--nt-text-muted);
+  }
+
+  .config-demo-inputs code {
+    color: var(--nt-text);
+    font-family: var(--nt-font-family-mono);
+  }
+
+  .config-demo .nd-readout {
+    margin: 0;
+  }
+
+  .config-demo .nd-readout dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: end;
+  }
+}
