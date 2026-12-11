@@ -211,6 +211,11 @@ export default {
   project: 'config',
   title: 'nothing config',
   tagline: 'Shared TypeScript, oxlint and oxfmt configuration, and the reusable workflows of every getnothing project.',
+  seo: {
+    title: 'nothing config — shared tooling presets and CI workflows',
+    description:
+      'The TypeScript, oxlint and oxfmt presets every getnothing project extends, and the reusable GitHub Actions workflows that check, release and publish them.',
+  },
   repo: 'getnothing/config',
   contentDir: 'docs/site',
   home: {
@@ -226,6 +231,11 @@ export default {
     fr: {
       tagline:
         'La configuration partagée TypeScript, oxlint et oxfmt, et les workflows réutilisables de chaque projet getnothing.',
+      seo: {
+        title: 'nothing config — presets et workflows CI partagés',
+        description:
+          'Les presets TypeScript, oxlint et oxfmt qu’étend chaque projet getnothing, et les workflows GitHub Actions réutilisables qui les vérifient et les publient.',
+      },
       nav: translate(nav, [{ label: 'Documentation' }, { label: 'Workflows' }, { label: 'Versions' }]),
       home: {
         actions: translate(actions, [{ label: 'Bien démarrer' }, { label: 'Workflows' }]),
@@ -275,6 +285,11 @@ export default {
     es: {
       tagline:
         'La configuración compartida de TypeScript, oxlint y oxfmt, y los workflows reutilizables de cada proyecto getnothing.',
+      seo: {
+        title: 'nothing config — presets y workflows de CI compartidos',
+        description:
+          'Los presets de TypeScript, oxlint y oxfmt que extiende cada proyecto getnothing, y los workflows reutilizables de GitHub Actions que los comprueban y publican.',
+      },
       nav: translate(nav, [{ label: 'Documentación' }, { label: 'Workflows' }, { label: 'Versiones' }]),
       home: {
         actions: translate(actions, [{ label: 'Empezar' }, { label: 'Workflows' }]),
