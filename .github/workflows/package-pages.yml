@@ -1,8 +1,11 @@
 name: Package Pages (reusable)
 
-# Publishes the calling repo's GitHub Pages site. With `command`, the site is what that command builds into `output`
-# (run inside the monorepo, from the repo directory); without it, the README is rendered into a page in the getnothing
-# style. Extra static files can be merged in with `extra` (a directory relative to the repo, copied over the site).
+# Publishes the calling repo's GitHub Pages site, in one of three modes:
+# - `docs: true`: the site is built by @getnothing/docs from the repo's docs.config.ts (after the optional `command`,
+#   e.g. a step that generates pages);
+# - `command`: the site is what that command builds into `output` (run inside the monorepo, from the repo directory);
+# - neither: the README is rendered into a page in the getnothing style.
+# Extra static files can be merged in with `extra` (a directory relative to the repo, copied over the site).
 on:
   workflow_call:
     inputs:
@@ -22,6 +25,11 @@ on:
         required: false
         type: string
         default: dist/site
+      docs:
+        description: Build the site with @getnothing/docs from the repo's docs.config.ts.
+        required: false
+        type: boolean
+        default: false
       extra:
         description: Directory, relative to the repo, copied into the site after the build.
         required: false
@@ -54,6 +62,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: monorepo/${{ inputs.path }}
+          # Full history in docs mode: pages show the date of their last commit.
+          fetch-depth: ${{ inputs.docs && '0' || '1' }}
       - uses: pnpm/action-setup@v4
         with:
           package_json_file: monorepo/package.json
@@ -64,16 +74,33 @@ jobs:
         uses: actions/configure-pages@v5
       - run: pnpm install --no-frozen-lockfile
         working-directory: monorepo
-      # Turbo resolves the workspace from where it runs: build the dependencies from the monorepo root.
-      - if: inputs.command != ''
-        run: pnpm turbo run build $(for f in ${{ inputs.filter }}; do printf -- "--filter=%s^... " "$f"; done)
+      # Docs mode: build @getnothing/docs and the repo's own packages, run the optional command, then the generator.
+      - if: inputs.docs
+        run: pnpm turbo run build --filter=@getnothing/docs... $(for f in ${{ inputs.filter }}; do printf -- "--filter=%s... " "$f"; done)
         working-directory: monorepo
-      - if: inputs.command != ''
+      - if: inputs.docs && inputs.command != ''
         run: ${{ inputs.command }}
         working-directory: monorepo/${{ inputs.path }}
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
-      - if: inputs.command == ''
+      - if: inputs.docs
+        run: >-
+          pnpm --filter @getnothing/docs exec node dist/cli.js build
+          --root "$GITHUB_WORKSPACE/monorepo/${{ inputs.path }}"
+          --out "$GITHUB_WORKSPACE/monorepo/${{ inputs.path }}/${{ inputs.output }}"
+        working-directory: monorepo
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      # Turbo resolves the workspace from where it runs: build the dependencies from the monorepo root.
+      - if: ${{ !inputs.docs && inputs.command != '' }}
+        run: pnpm turbo run build $(for f in ${{ inputs.filter }}; do printf -- "--filter=%s^... " "$f"; done)
+        working-directory: monorepo
+      - if: ${{ !inputs.docs && inputs.command != '' }}
+        run: ${{ inputs.command }}
+        working-directory: monorepo/${{ inputs.path }}
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      - if: ${{ !inputs.docs && inputs.command == '' }}
         run: node "$GITHUB_WORKSPACE/monorepo/packages/config/scripts/readme-site.ts" README.md "${{ inputs.output }}"
         working-directory: monorepo/${{ inputs.path }}
         env:
