@@ -1,0 +1,27 @@
+---
+title: oxfmt
+description: 'Les règles de formatage oxfmt partagées par les projets getnothing : 120 colonnes, guillemets simples, imports triés.'
+order: 3
+---
+
+`@getnothing/oxfmt` regroupe les règles [oxfmt](https://oxc.rs) de tous les projets getnothing : 120 colonnes, deux
+espaces, guillemets simples, virgules finales, imports triés.
+
+<PackageManagerTabs command="add" args="-D @getnothing/oxfmt oxfmt" />
+
+## Utilisation
+
+```ts
+// oxfmt.config.ts
+import base from '@getnothing/oxfmt/oxfmtrc.json' with { type: 'json' };
+
+export default base;
+```
+
+Étendez la configuration avec les exclusions propres au projet :
+
+```ts
+import base from '@getnothing/oxfmt/oxfmtrc.json' with { type: 'json' };
+
+export default { ...base, ignorePatterns: [...base.ignorePatterns, 'src/generated/**'] };
+```

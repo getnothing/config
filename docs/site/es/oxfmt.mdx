@@ -1,0 +1,27 @@
+---
+title: oxfmt
+description: 'Las reglas de formato de oxfmt que comparten los proyectos de getnothing: 120 columnas, comillas simples, imports ordenados.'
+order: 3
+---
+
+`@getnothing/oxfmt` reúne las reglas de [oxfmt](https://oxc.rs) de todos los proyectos de getnothing: 120 columnas, dos
+espacios, comillas simples, comas finales, imports ordenados.
+
+<PackageManagerTabs command="add" args="-D @getnothing/oxfmt oxfmt" />
+
+## Uso
+
+```ts
+// oxfmt.config.ts
+import base from '@getnothing/oxfmt/oxfmtrc.json' with { type: 'json' };
+
+export default base;
+```
+
+Extiende la configuración con las exclusiones propias del proyecto:
+
+```ts
+import base from '@getnothing/oxfmt/oxfmtrc.json' with { type: 'json' };
+
+export default { ...base, ignorePatterns: [...base.ignorePatterns, 'src/generated/**'] };
+```
