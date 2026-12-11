@@ -162,6 +162,12 @@
         "typescript/no-non-null-assertion": "off",
         "typescript/no-unsafe-type-assertion": "off"
       }
+    },
+    {
+      "files": ["packages/nameless-ui/src/primitives/**", "packages/nameless-ui/src/utils/**"],
+      "rules": {
+        "typescript/no-unsafe-type-assertion": "off"
+      }
     }
   ]
 }
