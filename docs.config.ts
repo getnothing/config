@@ -98,13 +98,82 @@ async function workflowPages(
   return Promise.all(pages);
 }
 
+/** A JSON file of this repository. */
+const json = (path: string): Record<string, unknown> =>
+  JSON.parse(readFileSync(join(import.meta.dirname, path), 'utf8')) as Record<string, unknown>;
+
+/** The spec sheet, counted from the presets themselves. */
+const oxlint = json('oxlint/oxlintrc.json');
+const typescriptExports = Object.keys(json('typescript/package.json').exports as object);
+const packages = json('package.json').workspaces as string[];
+const SPECS = [
+  { label: 'Packages', value: String(packages.length) },
+  { label: 'TypeScript presets', value: String(typescriptExports.filter((name) => name !== './package.json').length) },
+  { label: 'oxlint rules', value: String(Object.keys(oxlint.rules as object).length) },
+  { label: 'oxlint plugins', value: String((oxlint.plugins as string[]).length) },
+  { label: 'Line width', value: `${String(json('oxfmt/oxfmtrc.json').printWidth)} columns` },
+  { label: 'Reusable workflows', value: String(WORKFLOWS.length) },
+  {
+    label: 'Runtime dependencies',
+    value: String(
+      packages.reduce((sum, name) => sum + Object.keys(json(`${name}/package.json`).dependencies ?? {}).length, 0),
+    ),
+  },
+  { label: 'Licence', value: 'MIT' },
+];
+
 export default {
   project: 'config',
   title: 'nothing config',
   tagline: 'Shared TypeScript, oxlint and oxfmt configuration, and the reusable workflows of every getnothing project.',
   repo: 'getnothing/config',
   contentDir: 'docs/site',
-  home: false,
+  home: {
+    install: 'pnpm add -D @getnothing/typescript',
+    actions: [
+      { label: 'Get started', href: '/overview/' },
+      { label: 'Workflows', href: '/workflows/package-ci/', variant: 'secondary' },
+    ],
+    demo: 'docs/site/_demo.tsx',
+    features: [
+      {
+        title: 'Six presets',
+        description:
+          'Four tsconfig presets (base, react, library, node), the oxlint rules and the oxfmt rules. Pick one: the bay patches it in.',
+        icon: 'stack',
+      },
+      {
+        title: 'One line to adopt',
+        description:
+          "The line a project writes to use the preset: an extends or an import of the package's own export, nothing to copy.",
+        icon: 'plug',
+      },
+      {
+        title: 'The settings it holds',
+        description:
+          'Read from the preset file at build time. For tsconfig the extends chain is followed: marked rows are set by the preset itself, the others it inherits.',
+        icon: 'sliders-horizontal',
+      },
+      {
+        title: 'Reusable workflows',
+        description:
+          'CI, release and Pages: the uses line and the required inputs nothing ui passes, with every input the workflow accepts.',
+        icon: 'flow-arrow',
+      },
+      {
+        title: 'Readout',
+        description: 'The import path, the file in this repository, and how many options or rules it sets.',
+        icon: 'gauge',
+      },
+      {
+        title: 'Versioned on its own',
+        description:
+          'Each package has its own version and changelog through Changesets. Plain JSON: nothing runs at install.',
+        icon: 'tag',
+      },
+    ],
+    specs: SPECS,
+  },
   nav: [
     { label: 'Docs', href: '/typescript/' },
     { label: 'Workflows', href: '/workflows/package-ci/' },
