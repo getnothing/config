@@ -10,9 +10,11 @@ on:
   workflow_call:
     inputs:
       path:
+        description: Submodule path of the calling repo in getnothing/monorepo, e.g. packages/ui.
         required: true
         type: string
       filter:
+        description: Space-separated pnpm filters of the projects to build before the site, e.g. @getnothing/ui.
         required: true
         type: string
       command:

@@ -1,0 +1,29 @@
+---
+title: oxlint
+description: Type-aware oxlint configuration shared by getnothing projects.
+order: 2
+---
+
+`@getnothing/oxlint` is a type-aware [oxlint](https://oxc.rs) configuration: correctness rules, React and hooks,
+jsx-a11y, Vitest, and the strict `typescript/no-unsafe-*` family. Tests and stories may use non-null and type
+assertions.
+
+<PackageManagerTabs command="add" args="-D @getnothing/oxlint oxlint oxlint-tsgolint" />
+
+Type-aware rules need `oxlint-tsgolint` next to `oxlint`.
+
+## Usage
+
+```json
+// .oxlintrc.json
+{ "extends": ["./node_modules/@getnothing/oxlint/oxlintrc.json"] }
+```
+
+Add the project's own ignores next to it:
+
+```json
+{
+  "extends": ["./node_modules/@getnothing/oxlint/oxlintrc.json"],
+  "ignorePatterns": ["src/generated/**"]
+}
+```

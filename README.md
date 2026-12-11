@@ -3,7 +3,7 @@
   <h1>nothing config</h1>
   <p><strong>Shared tooling for every getnothing project.</strong></p>
   <p>TypeScript presets, lint and format rules, and the CI, release and Pages workflows every repository reuses.</p>
-  <p><a href="https://getnothing.github.io/config/">Website</a> · <a href="https://getnothing.github.io/config/">Docs</a> · <a href="https://github.com/getnothing/config/releases">Changelog</a></p>
+  <p><a href="https://getnothing.github.io/config/">Website</a> · <a href="https://getnothing.github.io/config/typescript/">Docs</a> · <a href="https://getnothing.github.io/config/workflows/package-ci/">Workflows</a> · <a href="https://github.com/getnothing/config/releases">Changelog</a></p>
 
 [![Release](https://img.shields.io/github/v/release/getnothing/config?color=0e5a85)](https://github.com/getnothing/config/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-44474a)](LICENSE)
