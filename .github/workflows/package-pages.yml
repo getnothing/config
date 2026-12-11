@@ -2,7 +2,9 @@ name: Package Pages (reusable)
 
 # Publishes the calling repo's GitHub Pages site, built by @getnothing/docs from the repo's docs.config.ts. The
 # optional `command` runs first, from the repo directory (e.g. a step that builds files the site copies). Extra static
-# files can be merged in with `extra` (a directory relative to the repo, copied over the site).
+# files can be merged in with `extra` (a directory relative to the repo, copied over the site). Before it is published,
+# the first three pages of its sitemap must pass the Lighthouse gate of @getnothing/docs (`scripts/lighthouse.ts`,
+# thresholds in its `THRESHOLDS`), or nothing is deployed; the scores and measures go to the job summary.
 on:
   workflow_call:
     inputs:
@@ -34,6 +36,13 @@ on:
         required: false
         type: string
         default: ''
+      lighthouse:
+        description: >-
+          Run the Lighthouse gate of @getnothing/docs on the first three pages of the sitemap (mobile, median of three
+          runs, the repo's byte budget); its thresholds are THRESHOLDS in scripts/lighthouse.ts. false skips it.
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -93,6 +102,18 @@ jobs:
         working-directory: monorepo/${{ inputs.path }}
       - run: touch "${{ inputs.output }}/.nojekyll"
         working-directory: monorepo/${{ inputs.path }}
+      - if: inputs.lighthouse
+        run: pnpm --filter @getnothing/docs exec playwright install --with-deps chromium
+        working-directory: monorepo
+      # The thresholds are the script's (THRESHOLDS); the repo's name picks its byte budget. Report in the job summary.
+      - if: inputs.lighthouse
+        name: Lighthouse
+        run: >-
+          pnpm --filter @getnothing/docs exec node scripts/lighthouse.ts
+          --dir "$GITHUB_WORKSPACE/monorepo/${{ inputs.path }}/${{ inputs.output }}"
+          --base "${{ steps.pages.outputs.base_path }}"
+          --pages auto --runs 3 --project "${GITHUB_REPOSITORY#*/}"
+        working-directory: monorepo
       - uses: actions/upload-pages-artifact@v3
         with:
           path: monorepo/${{ inputs.path }}/${{ inputs.output }}

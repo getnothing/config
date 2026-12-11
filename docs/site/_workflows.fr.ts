@@ -39,7 +39,9 @@ export const translations: WorkflowTranslations = {
       'Publie le site GitHub Pages du dépôt appelant, généré par @getnothing/docs à partir de son docs.config.ts. La',
       'commande facultative `command` s’exécute d’abord, depuis le dossier du dépôt (par exemple une étape qui génère des',
       'fichiers que le site copie). Des fichiers statiques supplémentaires peuvent être ajoutés avec `extra` (un dossier',
-      'relatif au dépôt, copié par-dessus le site).',
+      'relatif au dépôt, copié par-dessus le site). Avant sa publication, les trois premières pages de son sitemap doivent',
+      'passer le contrôle Lighthouse de @getnothing/docs (`scripts/lighthouse.ts`, seuils dans son `THRESHOLDS`), sinon',
+      'rien n’est déployé ; les scores et les mesures vont dans le résumé du job.',
     ],
     inputs: {
       path: 'Chemin du sous-module du dépôt appelant dans getnothing/monorepo, par exemple packages/ui.',
@@ -50,6 +52,8 @@ export const translations: WorkflowTranslations = {
       output: 'Dossier, relatif au dépôt, qui contient le site généré.',
       docs: 'Ignorée : chaque site est généré avec @getnothing/docs. Conservée pour que les appels qui la passent continuent de fonctionner.',
       extra: 'Dossier, relatif au dépôt, copié dans le site après la génération.',
+      lighthouse:
+        'Lance le contrôle Lighthouse de @getnothing/docs sur les trois premières pages du sitemap (mobile, médiane de trois passes, budget d’octets du dépôt) ; ses seuils sont THRESHOLDS dans scripts/lighthouse.ts. false le saute.',
     },
   },
 };
