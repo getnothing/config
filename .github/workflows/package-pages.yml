@@ -1,0 +1,88 @@
+name: Package Pages (reusable)
+
+# Publishes the calling repo's GitHub Pages site. With `command`, the site is what that command builds into `output`
+# (run inside the monorepo, from the repo directory); without it, the README is rendered into a page in the getnothing
+# style. Extra static files can be merged in with `extra` (a directory relative to the repo, copied over the site).
+on:
+  workflow_call:
+    inputs:
+      path:
+        required: true
+        type: string
+      filter:
+        required: true
+        type: string
+      command:
+        description: Build command run in the repo directory. Empty renders the README.
+        required: false
+        type: string
+        default: ''
+      output:
+        description: Directory, relative to the repo, holding the built site.
+        required: false
+        type: string
+        default: dist/site
+      extra:
+        description: Directory, relative to the repo, copied into the site after the build.
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: getnothing/monorepo
+          path: monorepo
+      - run: git submodule update --init --remote --depth 1
+        working-directory: monorepo
+      - uses: actions/checkout@v4
+        with:
+          path: monorepo/${{ inputs.path }}
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: monorepo/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: monorepo/.nvmrc
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: pnpm install --no-frozen-lockfile
+        working-directory: monorepo
+      - if: inputs.command != ''
+        run: |
+          pnpm turbo run build $(for f in ${{ inputs.filter }}; do printf -- "--filter=%s^... " "$f"; done)
+          ${{ inputs.command }}
+        working-directory: monorepo/${{ inputs.path }}
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      - if: inputs.command == ''
+        run: node "$GITHUB_WORKSPACE/monorepo/packages/config/scripts/readme-site.ts" README.md "${{ inputs.output }}"
+        working-directory: monorepo/${{ inputs.path }}
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+      - if: inputs.extra != ''
+        run: cp -R "${{ inputs.extra }}/." "${{ inputs.output }}/"
+        working-directory: monorepo/${{ inputs.path }}
+      - run: touch "${{ inputs.output }}/.nojekyll"
+        working-directory: monorepo/${{ inputs.path }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: monorepo/${{ inputs.path }}/${{ inputs.output }}
+      - id: deployment
+        uses: actions/deploy-pages@v4

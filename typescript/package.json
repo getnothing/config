@@ -1,7 +1,34 @@
 {
   "name": "@getnothing/typescript",
-  "version": "0.0.0",
-  "private": true,
-  "description": "Shared TypeScript configurations",
-  "license": "MIT"
+  "version": "0.1.0",
+  "description": "Strict TypeScript presets shared by every getnothing project.",
+  "keywords": [
+    "getnothing",
+    "tsconfig",
+    "typescript"
+  ],
+  "homepage": "https://github.com/getnothing/config#readme",
+  "bugs": "https://github.com/getnothing/config/issues",
+  "license": "MIT",
+  "author": "Théo BIET",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getnothing/config.git",
+    "directory": "typescript"
+  },
+  "files": [
+    "*.json",
+    "README.md"
+  ],
+  "type": "module",
+  "exports": {
+    "./base.json": "./base.json",
+    "./react.json": "./react.json",
+    "./library.json": "./library.json",
+    "./node.json": "./node.json",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

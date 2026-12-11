@@ -1,0 +1,12 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  check:
+    uses: ./.github/workflows/package-ci.yml
+    with:
+      path: packages/config
+      filter: '@getnothing/config-workspace'
+      tasks: test
