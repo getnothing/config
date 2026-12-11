@@ -164,7 +164,7 @@
       }
     },
     {
-      "files": ["packages/nameless-ui/src/primitives/**", "packages/nameless-ui/src/utils/**"],
+      "files": ["packages/ui/src/primitives/**", "packages/ui/src/utils/**"],
       "rules": {
         "typescript/no-unsafe-type-assertion": "off"
       }
