@@ -1,6 +1,6 @@
 {
   "name": "@getnothing/oxlint",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Strict, type-aware oxlint rules shared by every getnothing project.",
   "keywords": [
     "config",
