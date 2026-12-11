@@ -1,0 +1,34 @@
+{
+  "name": "@getnothing/oxlint",
+  "version": "0.1.0",
+  "description": "Strict, type-aware oxlint rules shared by every getnothing project.",
+  "keywords": [
+    "config",
+    "getnothing",
+    "oxlint"
+  ],
+  "homepage": "https://github.com/getnothing/config#readme",
+  "bugs": "https://github.com/getnothing/config/issues",
+  "license": "MIT",
+  "author": "Théo BIET",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getnothing/config.git",
+    "directory": "oxlint"
+  },
+  "files": [
+    "oxlintrc.json",
+    "README.md"
+  ],
+  "type": "module",
+  "exports": {
+    "./oxlintrc.json": "./oxlintrc.json",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "oxlint": "*"
+  }
+}

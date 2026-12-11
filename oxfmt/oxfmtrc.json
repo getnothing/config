@@ -1,5 +1,5 @@
 {
-  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "$schema": "../node_modules/oxfmt/configuration_schema.json",
   "printWidth": 120,
   "tabWidth": 2,
   "useTabs": false,
@@ -19,13 +19,8 @@
     "**/out/**",
     "**/.next/**",
     "**/storybook-static/**",
+    "**/coverage/**",
     "**/CHANGELOG.md",
-    "packages/ui/src/tokens/tokens.css",
-    "packages/ui/src/tokens/tokens.json",
-    "packages/ui/src/themes/*.css",
-    "packages/ui/src/themes/*.json",
-    "packages/ui/src/tailwind.css",
-    "packages/ui/src/styles.css",
     ".claude/**"
   ]
 }

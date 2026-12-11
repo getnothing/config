@@ -1,0 +1,11 @@
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  pages:
+    uses: ./.github/workflows/package-pages.yml
+    with:
+      path: packages/config
+      filter: '@getnothing/config-workspace'

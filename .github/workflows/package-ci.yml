@@ -1,0 +1,58 @@
+name: Package CI (reusable)
+
+# Builds and checks one getnothing project inside the monorepo, so cross-repo dependencies resolve to the latest
+# `main` of every sibling repo (linked by the monorepo's pnpm hook) instead of a published version.
+on:
+  workflow_call:
+    inputs:
+      path:
+        description: Submodule path of the calling repo in getnothing/monorepo, e.g. packages/ui.
+        required: true
+        type: string
+      filter:
+        description: Space-separated pnpm filters selecting the project(s) to check, e.g. @getnothing/ui.
+        required: true
+        type: string
+      tasks:
+        description: Turbo tasks to run.
+        required: false
+        type: string
+        default: build lint check-types test
+      playwright:
+        description: Install Playwright Chromium (browser tests).
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the monorepo with every sibling at its latest main
+        uses: actions/checkout@v4
+        with:
+          repository: getnothing/monorepo
+          path: monorepo
+      - run: git submodule update --init --remote --depth 1
+        working-directory: monorepo
+      - name: Check out this repository at the commit under test
+        uses: actions/checkout@v4
+        with:
+          path: monorepo/${{ inputs.path }}
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: monorepo/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: monorepo/.nvmrc
+      - run: pnpm install --no-frozen-lockfile
+        working-directory: monorepo
+      - name: Format
+        run: pnpm exec oxfmt --check
+        working-directory: monorepo/${{ inputs.path }}
+      - if: inputs.playwright
+        run: pnpm $(for f in ${{ inputs.filter }}; do printf -- "--filter=%s " "$f"; done) exec playwright install --with-deps chromium
+        working-directory: monorepo
+      - run: pnpm turbo run ${{ inputs.tasks }} $(for f in ${{ inputs.filter }}; do printf -- "--filter=%s " "$f"; done)
+        working-directory: monorepo

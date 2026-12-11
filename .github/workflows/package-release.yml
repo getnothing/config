@@ -1,0 +1,84 @@
+name: Package release (reusable)
+
+# On `main`, in two steps:
+# 1. version: in a standalone checkout (no monorepo above, so Changesets finds this repository as its root), apply the
+#    pending changesets, then commit and push the new versions and changelogs to `main`.
+# 2. publish: build inside the monorepo, then for every public package whose version has no tag yet, publish to npm
+#    (when the NPM_TOKEN secret exists), tag, and create a GitHub Release with the package tarball.
+on:
+  workflow_call:
+    inputs:
+      path:
+        description: Submodule path of the calling repo in getnothing/monorepo, e.g. packages/ui.
+        required: true
+        type: string
+      filter:
+        description: Space-separated pnpm filters of the projects to build before publishing.
+        required: true
+        type: string
+    secrets:
+      NPM_TOKEN:
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Apply pending changesets
+        run: |
+          if [ -z "$(find .changeset -name '*.md' ! -name README.md 2>/dev/null)" ]; then
+            echo "No pending changesets."; exit 0
+          fi
+          # A multi-package repository lists its packages in the root `workspaces` field; Changesets needs them in a
+          # pnpm-workspace.yaml, written here only for this step.
+          node -e "const w=require('./package.json').workspaces; if (Array.isArray(w)) require('fs').writeFileSync('pnpm-workspace.yaml', 'packages:\n' + w.map((p) => '  - ' + p).join('\n') + '\n')"
+          npx -y @changesets/cli@3.1.0 version
+          rm -f pnpm-workspace.yaml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'chore(release): version packages'
+          git push origin HEAD:main
+
+  publish:
+    name: Publish
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: getnothing/monorepo
+          path: monorepo
+      - run: git submodule update --init --remote --depth 1
+        working-directory: monorepo
+      - uses: actions/checkout@v4
+        with:
+          path: monorepo/${{ inputs.path }}
+          ref: main
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: monorepo/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: monorepo/.nvmrc
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --no-frozen-lockfile
+        working-directory: monorepo
+      - run: pnpm turbo run build $(for f in ${{ inputs.filter }}; do printf -- "--filter=%s " "$f"; done)
+        working-directory: monorepo
+      - name: Publish, tag and create the GitHub Release
+        run: node "$GITHUB_WORKSPACE/monorepo/packages/config/scripts/release.ts"
+        working-directory: monorepo/${{ inputs.path }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

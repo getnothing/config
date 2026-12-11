@@ -1,0 +1,30 @@
+{
+  "name": "@getnothing/config-workspace",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": [
+    "typescript",
+    "oxlint",
+    "oxfmt"
+  ],
+  "type": "module",
+  "scripts": {
+    "check": "pnpm format:check && pnpm test",
+    "test": "node --test scripts/*.test.ts",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "changeset": "changeset",
+    "build": "node -e \"\""
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.1.0",
+    "@types/node": "^26.6.12",
+    "marked": "^18.4.1",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0"
+  },
+  "engines": {
+    "node": ">=26.13.0"
+  },
+  "packageManager": "pnpm@12.16.1"
+}
